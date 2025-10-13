@@ -55,11 +55,35 @@ export default function Home() {
   }, [token]);
 
   // Add product to cart
-  const addToCart = (product) => {
-    const quantity = quantities[product.id] || 1;
-    const updatedCart = [...cart, { ...product, quantity }];
-    setCart(updatedCart);
-    localStorage.setItem('cart', JSON.stringify(updatedCart));
+  const addToCart = async (product) => {
+    try {
+      const quantity = quantities[product.id] || 1;
+      const res = await axios.post(
+        "http://127.0.0.1:3000/api/cart",
+        { productId: product.id, quantity },
+        { headers: { Authorization: `Bearer ${token}` } }
+      );
+
+      if (res.status === 200) {
+        const existing = cart.find(item => item.id === product.id);
+        let updatedCart;
+
+        if (existing) {
+          updatedCart = cart.map(item =>
+            item.id === product.id
+              ? { ...item, quantity: item.quantity + quantity }
+              : item
+          );
+        } else {
+          updatedCart = [...cart, { ...product, quantity }];
+        }
+
+        setCart(updatedCart);
+        localStorage.setItem("cart", JSON.stringify(updatedCart));
+      }
+    } catch (error) {
+      console.error("Error adding to cart:", error);
+    }
   };
 
   const handleQuantityChange = (id, delta) => {
