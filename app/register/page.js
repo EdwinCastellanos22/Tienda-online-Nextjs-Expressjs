@@ -4,11 +4,12 @@ import { useState } from "react";
 import axios from "axios";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
+import { ToastContainer, toast } from "react-toastify";
 
 export default function Register() {
   const router = useRouter();
 
-  const [name, setName] = useState("");
+  const [username, setUsername] = useState("");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [password2, setPassword2] = useState(""); // <-- Repetir contraseña
@@ -29,19 +30,15 @@ export default function Register() {
 
     try {
       const response = await axios.post("http://localhost:3000/api/register", {
-        name,
+        username,
         email,
         password,
-        password2, // <-- Enviamos password2
+        password2, 
       });
 
-      const token = response.data.token;
-      const user = response.data.user;
+      toast.success("Usuario registrado con éxito");
 
-      localStorage.setItem("token", token);
-      localStorage.setItem("user", JSON.stringify(user));
-
-      router.push("/");
+      router.push("/login");
     } catch (err) {
       setError("Error al registrar usuario");
     } finally {
@@ -52,6 +49,7 @@ export default function Register() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-pink-100 via-purple-100 to-blue-100">
       <div className="relative bg-white/70 backdrop-blur-lg border border-white/40 shadow-xl rounded-3xl p-10 w-full max-w-md text-gray-800">
+        <ToastContainer />
 
         {/* LOGO */}
         <div className="flex flex-col items-center mb-6">
@@ -79,8 +77,8 @@ export default function Register() {
               type="text"
               className="w-full px-4 py-3 rounded-xl bg-white/60 border border-purple-200 placeholder-gray-400 focus:ring-2 focus:ring-purple-300 focus:outline-none text-gray-700"
               placeholder="Tu nombre"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
+              value={username}
+              onChange={(e) => setUsername(e.target.value)}
               required
             />
           </div>

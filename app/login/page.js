@@ -4,6 +4,7 @@ import { useState } from "react";
 import axios from "axios";
 import { useRouter } from "next/navigation";
 import Image from "next/image";
+import { ToastContainer, toast} from "react-toastify"
 
 export default function Login2() {
   const router = useRouter();
@@ -31,6 +32,16 @@ export default function Login2() {
       localStorage.setItem("token", token);
       localStorage.setItem("user", JSON.stringify(user));
 
+      toast.success(`!Bienvenido ${user.username}`, {
+        position: "top-right",
+        autoClose: 3000,
+        hideProgressBar: false,
+        closeOnClick: true,
+        pauseOnHover: true,
+        draggable: true,
+        progress: undefined,
+        theme: "light",
+      });
       router.push("/");
     } catch (err) {
       setError("Credenciales inválidas. Intenta nuevamente.");
@@ -42,6 +53,8 @@ export default function Login2() {
   return (
     <div className="flex min-h-screen items-center justify-center bg-gradient-to-br from-pink-100 via-purple-100 to-blue-100">
       <div className="relative bg-white/70 backdrop-blur-lg border border-white/40 shadow-xl rounded-3xl p-10 w-full max-w-md text-gray-800">
+
+        <ToastContainer />
 
         {/* LOGO */}
         <div className="flex flex-col items-center mb-6">

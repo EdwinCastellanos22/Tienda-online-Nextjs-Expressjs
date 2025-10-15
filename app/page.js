@@ -4,24 +4,25 @@ import Image from 'next/image';
 import { useEffect, useState } from 'react';
 import axios from 'axios';
 
-// ICONS
-import { CiShoppingCart } from 'react-icons/ci';
-import { AiOutlineEye, AiOutlinePlus } from 'react-icons/ai';
-import { PiShoppingBag } from 'react-icons/pi';
-import { CgProfile } from 'react-icons/cg';
-import { AiOutlineLogin, AiOutlineUserAdd } from 'react-icons/ai';
+// ICONOS
+import { AiOutlineEye, AiOutlinePlus, AiOutlineLogin, AiOutlineUserAdd } from 'react-icons/ai';
+
+//HELPERS
+import Navbar from '@/helpers/navbar';
+
 
 export default function Home() {
   const [products, setProducts] = useState([]);
   const [loading, setLoading] = useState(false);
   const [cart, setCart] = useState([]);
   const [token, setToken] = useState(null);
+  const [user, setUser] = useState(null);
 
   const [page, setPage] = useState(1);
   const [limit, setLimit] = useState(8);
-  const [quantities, setQuantities] = useState({}); // para cantidad individual
+  const [quantities, setQuantities] = useState({});
 
-  // Fetch products
+  // Obtener productos
   useEffect(() => {
     setLoading(true);
     axios
@@ -31,20 +32,24 @@ export default function Home() {
       .finally(() => setLoading(false));
   }, [page, limit]);
 
-  // Detect token and fetch cart
+  // Detectar token y usuario
   useEffect(() => {
     if (typeof window !== 'undefined') {
       const t = localStorage.getItem('token');
+      const u = localStorage.getItem('user');
+
       setToken(t);
+      setUser(u ? JSON.parse(u) : null);
 
       const storedCart = JSON.parse(localStorage.getItem('cart')) || [];
       setCart(storedCart);
     }
   }, []);
 
-  // Fetch cart from API if token exists
+  // Obtener carrito si hay token
   useEffect(() => {
     if (!token) return;
+
     axios
       .get('http://localhost:3000/api/cart', { headers: { Authorization: `Bearer ${token}` } })
       .then((res) => {
@@ -54,22 +59,23 @@ export default function Home() {
       .catch((err) => console.log(err));
   }, [token]);
 
-  // Add product to cart
+  // Agregar producto al carrito
   const addToCart = async (product) => {
     try {
       const quantity = quantities[product.id] || 1;
+
       const res = await axios.post(
-        "http://127.0.0.1:3000/api/cart",
+        'http://127.0.0.1:3000/api/cart',
         { productId: product.id, quantity },
         { headers: { Authorization: `Bearer ${token}` } }
       );
 
       if (res.status === 200) {
-        const existing = cart.find(item => item.id === product.id);
+        const existing = cart.find((item) => item.id === product.id);
         let updatedCart;
 
         if (existing) {
-          updatedCart = cart.map(item =>
+          updatedCart = cart.map((item) =>
             item.id === product.id
               ? { ...item, quantity: item.quantity + quantity }
               : item
@@ -79,13 +85,14 @@ export default function Home() {
         }
 
         setCart(updatedCart);
-        localStorage.setItem("cart", JSON.stringify(updatedCart));
+        localStorage.setItem('cart', JSON.stringify(updatedCart));
       }
     } catch (error) {
-      console.error("Error adding to cart:", error);
+      console.error('Error adding to cart:', error);
     }
   };
 
+  // Cambiar cantidad
   const handleQuantityChange = (id, delta) => {
     setQuantities((prev) => {
       const newQty = Math.max((prev[id] || 1) + delta, 1);
@@ -96,45 +103,8 @@ export default function Home() {
   return (
     <>
       {/* HEADER */}
-      <header className="fixed top-0 left-0 w-full bg-gradient-to-r from-pink-200 via-purple-200 to-blue-200 text-gray-800 shadow-lg z-10">
-        <div className="max-w-7xl mx-auto px-6 py-4 flex justify-between items-center">
-          <h1 className="text-2xl font-extrabold tracking-wide text-purple-700">My E-commerce Store</h1>
-
-          <nav className="flex items-center space-x-6">
-            {token ? (
-              <>
-                <a href="/profile" className="hover:text-purple-500 transition flex items-center gap-1">
-                  <CgProfile /> Profile
-                </a>
-
-                <div className="relative">
-                  <a href="/cart" className="hover:text-purple-500 transition flex items-center gap-1">
-                    <CiShoppingCart size={24} /> Cart
-                  </a>
-                  {cart.length > 0 && (
-                    <span className="absolute -top-2 -right-3 inline-flex items-center justify-center px-2 py-1 text-xs font-bold leading-none text-white bg-red-400 rounded-full shadow-lg animate-pulse">
-                      {cart.length}
-                    </span>
-                  )}
-                </div>
-
-                <a href="/orders" className="hover:text-purple-500 transition flex items-center gap-1">
-                  <PiShoppingBag /> Orders
-                </a>
-              </>
-            ) : (
-              <>
-                <a href="/login" className="hover:text-purple-500 transition flex items-center gap-1">
-                  <AiOutlineLogin size={20} /> Login
-                </a>
-                <a href="/register" className="hover:text-purple-500 transition flex items-center gap-1">
-                  <AiOutlineUserAdd size={20} /> Register
-                </a>
-              </>
-            )}
-          </nav>
-        </div>
-      </header>
+      <Navbar token={token} user={user} cart={cart} />
+      
 
       {/* MAIN */}
       <main className="pt-28 pb-12 px-6 bg-gradient-to-br from-pink-100 via-purple-100 to-blue-100 min-h-screen">
@@ -198,7 +168,7 @@ export default function Home() {
           </div>
         )}
 
-        {/* PAGINATION */}
+        {/* PAGINACIÓN */}
         <div className="mt-12 flex justify-center items-center space-x-4">
           <button
             onClick={() => setPage((prev) => Math.max(prev - 1, 1))}
