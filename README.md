@@ -29,4 +29,6 @@ Este proyecto busca conectar con nuestra comunidad mediante contenido relevante 
 
 1. Clona este repositorio:
    ```bash
-   git clone https://github.com/[tu-usuario]/chaing-store-blog.git
+   git clone [https://github.com/EdwinCastellanos22/Tienda-online-Nextjs-Expressjs.git]
+   cd Tienda-Online-Nextsjs-Expressjs
+   npm run dev
